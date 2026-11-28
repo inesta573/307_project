@@ -83,6 +83,7 @@ export default function CreateEvent() {
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Student Union Building"
               maxLength={255}
+              required
             />
           </div>
 
@@ -94,6 +95,7 @@ export default function CreateEvent() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="A sentence or two about what is happening."
+              required
             />
           </div>
 
