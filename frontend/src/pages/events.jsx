@@ -38,11 +38,27 @@ function EventArrow() {
 }
 
 function EventCard({ event }) {
+  const navigate = useNavigate();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = event.image_url && !imageFailed;
 
+  function openEvent() {
+    navigate(`/events/${event.id}`);
+  }
+
   return (
-    <article className="event-card">
+    <article
+      className="event-card"
+      role="button"
+      tabIndex={0}
+      onClick={openEvent}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openEvent();
+        }
+      }}
+    >
       <div className="event-media">
         {showImage ? (
           <img
