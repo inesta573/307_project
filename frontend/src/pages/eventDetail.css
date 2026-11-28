@@ -233,3 +233,11 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+
+
+.detail-rsvp-error {
+  margin: 0;
+  color: #a8273a;
+  font-size: 14px;
+}

@@ -45,6 +45,8 @@ if (!$member) {
     exit;
 }
 
+$email = $member["email"];
+
 
 if (!ctype_digit((string) $id)) {
     http_response_code(400);
@@ -71,6 +73,29 @@ if (!$event) {
     exit;
 }
 
+$mine = $conn->prepare(
+    "SELECT event_id FROM registrations WHERE event_id = ? AND member_email = ?"
+);
+
+$mine->bind_param("is", $id, $email);
+$mine->execute();
+$registered = $mine->get_result()->fetch_assoc() ? true : false;
+$mine->close();
+
+$total = $conn->prepare(
+    "SELECT COUNT(*) AS attendees FROM registrations WHERE event_id = ?"
+);
+
+$total->bind_param("i", $id);
+$total->execute();
+$count = $total->get_result()->fetch_assoc();
+$total->close();
+
 $conn->close();
 
-echo json_encode(["success" => true, "event" => $event]);
+echo json_encode([
+    "success" => true,
+    "event" => $event,
+    "registered" => $registered,
+    "attendees" => (int) $count["attendees"]
+]);

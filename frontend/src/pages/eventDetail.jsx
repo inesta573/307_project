@@ -38,6 +38,10 @@ export default function EventDetail() {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [registered, setRegistered] = useState(false);
+  const [attendees, setAttendees] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [rsvpError, setRsvpError] = useState("");
 
   useEffect(() => {
     const ticket = localStorage.getItem("ticket");
@@ -61,6 +65,8 @@ export default function EventDetail() {
         }
 
         setEvent(data.event);
+        setRegistered(data.registered);
+        setAttendees(data.attendees);
       } catch {
         setError("Could not reach the server.");
       } finally {
@@ -72,6 +78,39 @@ export default function EventDetail() {
     fetchEvent();
 
   }, [id, navigate]);
+
+
+  async function handleRsvp() {
+    const ticket = localStorage.getItem("ticket");
+    setSaving(true);
+    setRsvpError("");
+
+    try {
+      const response = await fetch("/api/register.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          ticket,
+          id,
+          action: registered ? "unregister" : "register",
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        setRsvpError(data.message || "Could not update your RSVP");
+        return;
+      }
+
+      setRegistered(data.registered);
+      setAttendees(data.attendees);
+    } catch {
+      setRsvpError("Could not reach the server.");
+    } finally {
+      setSaving(false);
+    }
+
+  }
 
 
 
@@ -126,12 +165,19 @@ export default function EventDetail() {
                       <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6" />
                       <path d="M17.2 13.7a4.3 4.3 0 0 1 3.3 4.1V19" />
                     </svg>
-                    0 attending
+                    {attendees} attending
                   </p>
 
-                  <button type="button" className="detail-register">
-                    RSVP
+                  <button
+                    type="button"
+                    className={registered ? "detail-register is-going" : "detail-register"}
+                    onClick={handleRsvp}
+                    disabled={saving}
+                  >
+                    {saving ? "Saving" : registered ? "You're going" : "RSVP"}
                   </button>
+
+                  {rsvpError && <p className="detail-rsvp-error">{rsvpError}</p>}
                 </div>
 
                 <div className="detail-box">
