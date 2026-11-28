@@ -18,12 +18,51 @@ export default function CreateEvent() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!localStorage.getItem("ticket")) {
       navigate("/login", { replace: true });
     }
   }, [navigate]);
+
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const ticket = localStorage.getItem("ticket");
+    setSaving(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/create_event.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          ticket,
+          title,
+          category,
+          start_time: startTime,
+          location,
+          description,
+          image_url: imageUrl,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        setError(data.message || "Could not create the event");
+        return;
+      }
+
+      navigate(`/events/${data.id}`);
+    } catch {
+      setError("Could not reach the server.");
+    } finally {
+      setSaving(false);
+    }
+
+  }
 
 
   return (
@@ -34,7 +73,7 @@ export default function CreateEvent() {
         <h1>Create an event.</h1>
         <p className="create-intro">Tell the rest of campus what you are putting on.</p>
 
-        <form className="create-form">
+        <form className="create-form" onSubmit={handleSubmit}>
           <div className="create-field">
             <label htmlFor="title">Title</label>
             <input
@@ -111,8 +150,12 @@ export default function CreateEvent() {
             <p className="create-hint">Path to an image in the repo, or a full https:// link.</p>
           </div>
 
+          {error && <p className="create-error">{error}</p>}
+
           <div className="create-actions">
-            <button type="submit" className="create-submit">Create event</button>
+            <button type="submit" className="create-submit" disabled={saving}>
+              {saving ? "Creating" : "Create event"}
+            </button>
 
             <button
               type="button"
