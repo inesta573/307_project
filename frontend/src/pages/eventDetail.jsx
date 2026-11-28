@@ -118,6 +118,22 @@ export default function EventDetail() {
               </div>
 
               <aside className="detail-side">
+                <div className="detail-box detail-signup">
+                  <p className="detail-count">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="9" cy="8" r="3.2" />
+                      <path d="M3.5 19v-1.2A4.3 4.3 0 0 1 7.8 13.5h2.4a4.3 4.3 0 0 1 4.3 4.3V19" />
+                      <path d="M16 5.2a3.2 3.2 0 0 1 0 5.6" />
+                      <path d="M17.2 13.7a4.3 4.3 0 0 1 3.3 4.1V19" />
+                    </svg>
+                    0 attending
+                  </p>
+
+                  <button type="button" className="detail-register">
+                    RSVP
+                  </button>
+                </div>
+
                 <div className="detail-box">
                   <h3>When</h3>
                   <p>{formatFullDate(event.start_time)}</p>
