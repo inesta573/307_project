@@ -1,0 +1,183 @@
+/* Kshiraj Mahtani (261174170) */
+
+
+.create-page {
+  min-height: 100vh;
+  background: #f7f6f2;
+  color: #171717;
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+.create-main {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 36px 28px 80px;
+}
+
+.create-label {
+  margin: 0 0 12px;
+  color: #ed1b2f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+
+.create-main h1 {
+  margin: 0;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: clamp(40px, 6vw, 60px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+
+.create-intro {
+  margin: 16px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: 36px;
+  padding: 32px;
+  border: 1px solid #e4dfd6;
+  border-radius: 12px;
+  background: #fbfaf8;
+}
+
+
+.create-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+
+
+.create-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.create-field label {
+  color: #8a847c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+
+.create-field input,
+.create-field select,
+.create-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e4dfd6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #171717;
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+
+.create-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+
+.create-field input::placeholder,
+.create-field textarea::placeholder {
+  color: #b3ada3;
+}
+
+
+.create-field input:focus,
+.create-field select:focus,
+.create-field textarea:focus {
+  border-color: #a8273a;
+}
+
+
+.create-hint {
+  margin: 0;
+  color: #8a847c;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+
+.create-error {
+  margin: 0;
+  color: #a8273a;
+  font-size: 14px;
+}
+
+
+.create-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+
+.create-submit {
+  height: 54px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #a8273a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+.create-submit:hover {
+  background: #8e1f30;
+}
+
+
+.create-submit:disabled {
+  background: #d6b6bb;
+  cursor: default;
+}
+
+
+.create-cancel {
+  border: none;
+  background: transparent;
+  color: #171717;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+.create-cancel:hover {
+  color: #a8273a;
+}
+
+
+@media (max-width: 640px) {
+  .create-row {
+    grid-template-columns: 1fr;
+  }
+  .create-form {
+    padding: 24px 20px;
+  }
+}
