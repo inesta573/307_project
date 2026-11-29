@@ -14,8 +14,8 @@ function Signup() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  async function handleSignup(e) {
-    e.preventDefault();
+  async function handleSignup(event) {
+    event.preventDefault();
     setError("");
 
     if (pin !== confirmPin) {
@@ -37,13 +37,13 @@ function Signup() {
         body: new URLSearchParams({ name, email, pin }),
       });
 
-      const data = await response.json();
-      if (response.ok && data.success) {
+      const body = await response.json();
+      if (response.ok && body.success) {
         navigate("/login", {
           state: { message: "Account created. You can log in now." },
         });
       } else {
-        setError(data.message || "Unable to create account");
+        setError(body.message || "Unable to create account");
       }
     } catch {
       setError("Unable to connect to the server");
@@ -71,7 +71,7 @@ function Signup() {
               type="text"
               placeholder="Name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               autoComplete="name"
               required
             />
@@ -80,7 +80,7 @@ function Signup() {
               type="email"
               placeholder="Email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               required
             />
@@ -89,7 +89,7 @@ function Signup() {
               type={showPassword ? "text" : "password"}
               placeholder="Password"
               value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              onChange={(event) => setPin(event.target.value)}
               autoComplete="new-password"
               required
             />
@@ -98,7 +98,7 @@ function Signup() {
               type={showPassword ? "text" : "password"}
               placeholder="Confirm password"
               value={confirmPin}
-              onChange={(e) => setConfirmPin(e.target.value)}
+              onChange={(event) => setConfirmPin(event.target.value)}
               autoComplete="new-password"
               required
             />
@@ -107,7 +107,7 @@ function Signup() {
               <input
                 type="checkbox"
                 checked={showPassword}
-                onChange={(e) => setShowPassword(e.target.checked)}
+                onChange={(event) => setShowPassword(event.target.checked)}
               />
               Show password
             </label>

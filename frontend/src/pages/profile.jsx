@@ -27,7 +27,7 @@ const emptyProfile = {
   avatar: "",
 };
 
-function profileFrom(source) {
+function normalizeProfile(source) {
   return {
     ...emptyProfile,
     program: source?.program || "",
@@ -47,7 +47,7 @@ function readStoredProfile() {
     if (!stored || stored.email !== email) {
       return null;
     }
-    return profileFrom(stored);
+    return normalizeProfile(stored);
   } catch {
     return null;
   }
@@ -93,17 +93,17 @@ function Profile() {
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ ticket, action: "get" }),
         });
-        const data = await response.json();
+        const body = await response.json();
         if (cancelled) {
           return;
         }
-        if (!response.ok || !data.success) {
-          setError(data.message || "Could not load your profile. The database tunnel may be closed.");
+        if (!response.ok || !body.success) {
+          setError(body.message || "Could not load your profile. The database tunnel may be closed.");
           return;
         }
-        const profile = profileFrom(data.profile);
-        setName(data.profile.name || "");
-        setEmail(data.profile.email || "");
+        const profile = normalizeProfile(body.profile);
+        setName(body.profile.name || "");
+        setEmail(body.profile.email || "");
         setSaved(profile);
         setDraft(profile);
         writeStoredProfile(profile);
@@ -206,12 +206,12 @@ function Profile() {
           avatar: draft.avatar,
         }),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        setError(data.message || "Could not save your profile");
+      const body = await response.json();
+      if (!response.ok || !body.success) {
+        setError(body.message || "Could not save your profile");
         return;
       }
-      const profile = profileFrom(data.profile);
+      const profile = normalizeProfile(body.profile);
       setSaved(profile);
       setDraft(profile);
       writeStoredProfile(profile);

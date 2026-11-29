@@ -11,7 +11,7 @@ if ($conn->connect_error) {
     exit;
 }
 
-// Group DB users cannot run migrations, so add profile columns on first use.
+//group db users cannot run migrations, so add profile columns on first use.
 $columns = [
     "program" => "varchar(255) NOT NULL DEFAULT ''",
     "study_year" => "varchar(32) NOT NULL DEFAULT ''",
@@ -83,10 +83,10 @@ $select = $conn->prepare(
 );
 $select->bind_param("s", $ticket);
 $select->execute();
-$existing = $select->get_result()->fetch_assoc();
+$member = $select->get_result()->fetch_assoc();
 $select->close();
 
-if (!$existing) {
+if (!$member) {
     http_response_code(401);
     echo json_encode(["success" => false, "message" => "Not logged in"]);
     $conn->close();
@@ -96,7 +96,7 @@ if (!$existing) {
 $action = $_POST["action"] ?? "get";
 
 if ($action !== "save") {
-    echo json_encode(["success" => true, "profile" => profile_row($existing)]);
+    echo json_encode(["success" => true, "profile" => profile_row($member)]);
     $conn->close();
     exit;
 }
@@ -107,7 +107,7 @@ $faculty = trim($_POST["faculty"] ?? "");
 $pronouns = trim($_POST["pronouns"] ?? "");
 $bio = trim($_POST["bio"] ?? "");
 $avatar = $_POST["avatar"] ?? "";
-$decoded = json_decode($_POST["interests"] ?? "[]", true);
+$rawInterests = json_decode($_POST["interests"] ?? "[]", true);
 
 if (!in_array($studyYear, $years, true) || !in_array($faculty, $faculties, true)) {
     http_response_code(400);
@@ -138,11 +138,11 @@ if (strlen($program) > 80 || strlen($pronouns) > 40 || strlen($bio) > 500) {
 }
 
 $interests = [];
-if (is_array($decoded)) {
-    foreach ($decoded as $item) {
-        $item = trim((string) $item);
-        if ($item !== "" && strlen($item) <= 40 && count($interests) < 12) {
-            $interests[] = $item;
+if (is_array($rawInterests)) {
+    foreach ($rawInterests as $interest) {
+        $interest = trim((string) $interest);
+        if ($interest !== "" && strlen($interest) <= 40 && count($interests) < 12) {
+            $interests[] = $interest;
         }
     }
 }
@@ -170,8 +170,8 @@ $conn->close();
 echo json_encode([
     "success" => true,
     "profile" => [
-        "email" => $existing["email"],
-        "name" => $existing["name"],
+        "email" => $member["email"],
+        "name" => $member["name"],
         "program" => $program,
         "studyYear" => $studyYear,
         "faculty" => $faculty,
