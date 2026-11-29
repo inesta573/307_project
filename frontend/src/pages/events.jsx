@@ -37,7 +37,7 @@ function EventArrow() {
   );
 }
 
-function EventCard({ event }) {
+export function EventCard({ event }) {
   const navigate = useNavigate();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = event.image_url && !imageFailed;
