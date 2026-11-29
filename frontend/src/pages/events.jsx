@@ -175,7 +175,6 @@ function Events() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All");
 
-  // Check login and retrieve events
   useEffect(() => {
     const ticket = localStorage.getItem("ticket");
 

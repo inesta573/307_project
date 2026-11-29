@@ -11,6 +11,7 @@ if ($conn->connect_error) {
     exit;
 }
 
+// Group DB users cannot run migrations, so add profile columns on first use.
 $columns = [
     "program" => "varchar(255) NOT NULL DEFAULT ''",
     "study_year" => "varchar(32) NOT NULL DEFAULT ''",

@@ -29,14 +29,12 @@ if (!$result) {
     exit;
 }
 
-// database results into an array
 $events = [];
 
 while ($row = $result->fetch_assoc()) {
     $events[] = $row;
 }
 
-// Return events as JSON
 echo json_encode([
     "success" => true,
     "events" => $events

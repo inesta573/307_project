@@ -15,7 +15,6 @@ if ($conn->connect_error) {
 $email = $_POST["email"] ?? "";
 $pin = $_POST["pin"] ?? "";
 
-//check member credentials
 $stmt = $conn->prepare(
     "SELECT name FROM members WHERE email = ? AND pin = ?"
 );
@@ -30,10 +29,8 @@ if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
     $name = $row["name"];
 
-    //generate a random ticket
     $ticket = bin2hex(random_bytes(32));
 
-    //store ticket in database
     $insert = $conn->prepare(
         "INSERT INTO tickets (ticket, member_email) VALUES (?, ?)"
     );
