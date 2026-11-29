@@ -1,11 +1,10 @@
-
 <?php
 
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Content-Type: application/json");
 
-
 require __DIR__ . "/db.php";
+
 if ($conn->connect_error) {
     http_response_code(500);
     echo json_encode(["error" => "Database connection failed"]);
@@ -25,7 +24,6 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows > 0) {
-
     $row = $result->fetch_assoc();
     $name = $row["name"];
 
@@ -44,9 +42,7 @@ if ($result->num_rows > 0) {
         "ticket" => $ticket,
         "name" => $name
     ]);
-
 } else {
-
     http_response_code(401);
 
     echo json_encode([
@@ -57,5 +53,3 @@ if ($result->num_rows > 0) {
 
 $stmt->close();
 $conn->close();
-
-?>

@@ -37,7 +37,7 @@ function Login() {
       } else {
         setError(data.message || "Invalid Email or PIN");
       }
-    } catch (error) {
+    } catch {
       setError("Unable to connect to the server");
     }
   }

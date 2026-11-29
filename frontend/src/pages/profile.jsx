@@ -341,7 +341,6 @@ function Profile() {
                 onChange={(event) => updateField("program", event.target.value)}
                 placeholder="e.g. Computer Science"
                 maxLength={80}
-                disabled={!editing}
               />
             </div>
 
@@ -351,7 +350,6 @@ function Profile() {
                 id="profile-year"
                 value={draft.studyYear}
                 onChange={(event) => updateField("studyYear", event.target.value)}
-                disabled={!editing}
               >
                 <option value="">Select year</option>
                 {years.map((year) => (
@@ -366,7 +364,6 @@ function Profile() {
                 id="profile-faculty"
                 value={draft.faculty}
                 onChange={(event) => updateField("faculty", event.target.value)}
-                disabled={!editing}
               >
                 <option value="">Select faculty</option>
                 {faculties.map((faculty) => (
@@ -383,7 +380,6 @@ function Profile() {
                 onChange={(event) => updateField("pronouns", event.target.value)}
                 placeholder="e.g. she/her"
                 maxLength={40}
-                disabled={!editing}
               />
             </div>
 
@@ -395,13 +391,12 @@ function Profile() {
                 onChange={(event) => updateField("bio", event.target.value)}
                 placeholder="Tell other students about yourself"
                 maxLength={500}
-                disabled={!editing}
               />
             </div>
 
             <div className="profile-field">
               <label htmlFor="profile-interest">Interests</label>
-              {editing && draft.interests.length > 0 && (
+              {draft.interests.length > 0 && (
                 <div className="profile-chips">
                   {draft.interests.map((interest) => (
                     <span className="profile-chip" key={interest}>
@@ -411,7 +406,7 @@ function Profile() {
                         aria-label={`Remove ${interest}`}
                         onClick={() => updateField(
                           "interests",
-                          draft.interests.filter((item) => item !== interest),
+                          draft.interests.filter((entry) => entry !== interest),
                         )}
                       >
                         ×
@@ -422,7 +417,7 @@ function Profile() {
               )}
               <input
                 id="profile-interest"
-                value={editing ? interestDraft : draft.interests.join(", ")}
+                value={interestDraft}
                 onChange={(event) => setInterestDraft(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
@@ -430,9 +425,8 @@ function Profile() {
                     addInterest();
                   }
                 }}
-                placeholder={editing ? "Add an interest" : "No interests yet."}
+                placeholder="Add an interest"
                 maxLength={40}
-                disabled={!editing}
               />
             </div>
 

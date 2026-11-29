@@ -45,7 +45,7 @@ function Signup() {
       } else {
         setError(data.message || "Unable to create account");
       }
-    } catch (error) {
+    } catch {
       setError("Unable to connect to the server");
     }
   }
