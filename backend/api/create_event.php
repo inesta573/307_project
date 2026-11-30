@@ -71,9 +71,29 @@ if (!in_array($category, $categories, true)) {
     exit;
 }
 
-if (strlen($title) > 255 || strlen($location) > 255 || strlen($imageUrl) > 500) {
+if (strlen($title) > 255 || strlen($location) > 255) {
     http_response_code(400);
     echo json_encode(["success" => false, "message" => "One of the fields is too long"]);
+    $conn->close();
+    exit;
+}
+
+if ($imageUrl !== "" && str_starts_with($imageUrl, "data:")) {
+    if (!preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/=]+$#', $imageUrl)) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "message" => "That image could not be read"]);
+        $conn->close();
+        exit;
+    }
+    if (strlen($imageUrl) > 500000) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "message" => "That image is too large"]);
+        $conn->close();
+        exit;
+    }
+} elseif (strlen($imageUrl) > 500) {
+    http_response_code(400);
+    echo json_encode(["success" => false, "message" => "That image path is too long"]);
     $conn->close();
     exit;
 }
