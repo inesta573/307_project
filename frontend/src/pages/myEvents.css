@@ -1,0 +1,56 @@
+.my-events-count {
+  margin-left: 8px;
+  color: #8a847c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-filter.is-selected .my-events-count {
+  color: #ed1b2f;
+}
+
+.my-events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 40px 28px;
+  margin-top: 36px;
+}
+
+.my-events-item {
+  min-width: 0;
+}
+
+.my-events-item .event-card {
+  cursor: pointer;
+}
+
+.my-events-attendees {
+  margin: 12px 0 0;
+  color: #6f6a62;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.my-events-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.my-events-action {
+  height: 46px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #a8273a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-events-action:hover {
+  background: #8e1f30;
+}
