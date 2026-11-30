@@ -1,7 +1,7 @@
 // Kshiraj Mahtani (261174170)
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import "./createEvent.css";
@@ -11,6 +11,7 @@ const categories = ["Sports", "Clubs", "Study", "Music", "Arts", "Food"];
 
 export default function CreateEvent() {
   const navigate = useNavigate();
+  const fileInput = useRef(null);
 
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
@@ -18,6 +19,7 @@ export default function CreateEvent() {
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,6 +28,43 @@ export default function CreateEvent() {
       navigate("/login", { replace: true });
     }
   }, [navigate]);
+
+
+  function readImage(file) {
+    if (!file) {
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      setError("Choose an image file");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      const maxWidth = 800;
+      const scale = Math.min(1, maxWidth / image.width);
+      const width = Math.round(image.width * scale);
+      const height = Math.round(image.height * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(image, 0, 0, width, height);
+
+      URL.revokeObjectURL(objectUrl);
+      setImageUrl(canvas.toDataURL("image/jpeg", 0.7));
+      setError("");
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setError("Could not read that image");
+    };
+
+    image.src = objectUrl;
+  }
 
 
   async function handleSubmit(e) {
@@ -139,15 +178,49 @@ export default function CreateEvent() {
           </div>
 
           <div className="create-field">
-            <label htmlFor="image">Image</label>
+            <label>Image</label>
+
+            {imageUrl ? (
+              <div className="create-preview">
+                <img src={imageUrl} alt="" />
+                <button
+                  type="button"
+                  className="create-remove"
+                  onClick={() => setImageUrl("")}
+                >
+                  Remove image
+                </button>
+              </div>
+            ) : (
+              <div
+                className={dragging ? "create-drop is-dragging" : "create-drop"}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  readImage(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <p>Drag an image here, or click to choose one</p>
+                <span>Optional. Resized automatically before upload.</span>
+              </div>
+            )}
+
             <input
-              id="image"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="/images/open-mic.jpg"
-              maxLength={500}
+              ref={fileInput}
+              className="create-file"
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                readImage(e.target.files?.[0]);
+                e.target.value = "";
+              }}
             />
-            <p className="create-hint">Path to an image in the repo, or a full https:// link.</p>
           </div>
 
           {error && <p className="create-error">{error}</p>}
