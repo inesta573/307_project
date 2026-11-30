@@ -1,7 +1,6 @@
 .site-header {
   background: #ffffff;
   border-bottom: 1px solid #e7e2d8;
-  font-family: Manrope, system-ui, sans-serif;
 }
 
 .site-header-inner {
@@ -44,17 +43,11 @@
 }
 
 .site-nav a.site-nav-create {
-  border: 0;
-  border-bottom: 0;
   padding: 8px 14px;
   background: #ed1b2f;
   color: #ffffff;
   font-size: 14px;
   line-height: 1;
-}
-
-.site-nav a.site-nav-create.active {
-  border-bottom: 0;
 }
 
 @media (max-width: 720px) {
