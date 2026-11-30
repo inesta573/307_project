@@ -1,6 +1,5 @@
 .events-page {
   min-height: 100vh;
-  overflow-x: hidden;
   background: #f7f6f2;
   color: #171717;
   font-family: Manrope, system-ui, sans-serif;
@@ -44,7 +43,6 @@
   margin-top: 32px;
   overflow-x: auto;
   border-bottom: 1px solid #e4dfd6;
-  scrollbar-width: none;
 }
 
 .event-filters::-webkit-scrollbar {
@@ -72,7 +70,6 @@
 
 .events-status {
   margin: 40px 0 0;
-  color: #171717;
 }
 
 .events-status-error {
@@ -129,7 +126,6 @@
 .event-carousel {
   display: flex;
   gap: 28px;
-  max-width: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
@@ -138,7 +134,7 @@
 .event-card {
   flex: 0 0 min(300px, 78%);
   scroll-snap-align: start;
-  min-width: 0;
+  cursor: pointer;
 }
 
 .event-media {
@@ -154,10 +150,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.event-media-fallback {
-  background: #eceae4;
 }
 
 .event-body {
@@ -199,8 +191,6 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
 }
 
 .event-description {
@@ -243,10 +233,6 @@
 @media (max-width: 720px) {
   .events-main {
     padding: 28px 20px 64px;
-  }
-
-  .events-main h1 {
-    max-width: 11ch;
   }
 
   .event-filters {
