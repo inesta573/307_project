@@ -1,5 +1,5 @@
 <?php
-
+// Finn Denton - 261134745
 header("Content-Type: application/json");
 
 require_once __DIR__ . "/db.php";
@@ -28,15 +28,12 @@ if (!$result) {
     ]);
     exit;
 }
-
-// database results into an array
 $events = [];
 
 while ($row = $result->fetch_assoc()) {
     $events[] = $row;
 }
 
-// Return events as JSON
 echo json_encode([
     "success" => true,
     "events" => $events

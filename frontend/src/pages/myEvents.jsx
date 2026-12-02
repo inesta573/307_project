@@ -1,3 +1,4 @@
+ // Finn Denton - 261134745
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
@@ -60,7 +61,7 @@ export default function MyEvents() {
     fetchMyEvents();
   }, [navigate]);
 
-  // Registered events split into past and upcoming (resets at midnight)
+  // comparing event date to current day w midnight of day when run
   const lists = useMemo(() => {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -108,9 +109,7 @@ export default function MyEvents() {
           <div className="my-events-empty">
             <p className="events-status">{activeTab.empty}</p>
             {tab === "upcoming" && (
-              <button type="button" className="my-events-action" onClick={() => navigate("/events")}>
-                Browse events
-              </button>
+              <button type="button" className="my-events-action" onClick={() => navigate("/events")}>Browse events</button>
             )}
           </div>
         )}
@@ -121,9 +120,7 @@ export default function MyEvents() {
               <div key={event.id} className="my-events-item">
                 <EventCard event={event} />
                 {tab === "hosted" && (
-                  <p className="my-events-attendees">
-                    {Number(event.attendees)} {Number(event.attendees) === 1 ? "person" : "people"} registered
-                  </p>
+                  <p className="my-events-attendees">{Number(event.attendees)} {Number(event.attendees) === 1 ? "person" : "people"} registered</p>
                 )}
               </div>
             ))}

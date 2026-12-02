@@ -1,3 +1,4 @@
+// Finn Denton, Ines Taleb, Kshiraj Mahtani
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import Header from "../components/Header";
@@ -164,7 +165,7 @@ function EventCarousel({ title, events }) {
         ))}
       </div>
     </section>
-  );
+    );
 }
 
 function Events() {
@@ -175,7 +176,7 @@ function Events() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All");
 
-  // Check login and retrieve events
+
   useEffect(() => {
     const ticket = localStorage.getItem("ticket");
 
@@ -200,7 +201,7 @@ function Events() {
       }
     }
 
-    fetchEvents();
+  fetchEvents();
   }, [navigate]);
 
   const todayEvents = events.filter((event) => isSameDay(event.start_time, new Date()));
@@ -230,9 +231,9 @@ function Events() {
 
   return (
     <div className="events-page">
-      <Header />
+        <Header />
 
-      <main className="events-main">
+        <main className="events-main">
         <p className="events-label">Montréal / Campus life</p>
         <h1>What's happening on campus.</h1>
         <p className="events-intro">Your guide to life beyond the lecture hall.</p>
