@@ -1,3 +1,4 @@
+/* Ines Taleb */
 .profile-page {
   min-height: 100vh;
   background: #f7f6f2;
@@ -56,16 +57,11 @@
   height: 64px;
   padding: 0;
   overflow: hidden;
-  border: none;
   border-radius: 50%;
   background: #ed1b2f;
   color: #ffffff;
   font-size: 28px;
   font-weight: 700;
-}
-
-button.profile-avatar {
-  cursor: pointer;
 }
 
 .profile-avatar img {
@@ -85,7 +81,6 @@ button.profile-avatar {
   color: #ed1b2f;
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
   padding: 0;
 }
 
@@ -93,9 +88,6 @@ button.profile-avatar {
   display: none;
 }
 
-.profile-identity {
-  min-width: 0;
-}
 
 .profile-identity h2 {
   margin: 0;
@@ -127,12 +119,10 @@ button.profile-avatar {
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
-  cursor: pointer;
 }
 
 .profile-edit:disabled {
   opacity: 0.7;
-  cursor: default;
 }
 
 .profile-cancel {
@@ -143,7 +133,6 @@ button.profile-avatar {
   color: #171717;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .profile-form {
@@ -174,11 +163,9 @@ button.profile-avatar {
   height: 44px;
   border: 0;
   border-bottom: 1px solid #e4dfd6;
-  border-radius: 0;
   background: transparent;
   color: #171717;
   padding: 0;
-  outline: none;
 }
 
 .profile-field select {
@@ -203,7 +190,6 @@ button.profile-avatar {
   gap: 6px;
   padding: 4px 10px;
   border: 1px solid #e4dfd6;
-  border-radius: 0;
   background: transparent;
   color: #171717;
   font-size: 14px;
@@ -226,8 +212,6 @@ button.profile-avatar {
 }
 
 .profile-message {
-  grid-column: 1 / -1;
-  margin: 0;
   font-size: 14px;
 }
 
@@ -261,39 +245,6 @@ button.profile-avatar {
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-
-.profile-read p {
-  margin: 0;
-}
-
-.profile-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.profile-stats div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px 18px;
-  border: 1px solid #e4dfd6;
-  border-radius: 0;
-  background: transparent;
-}
-
-.profile-stats strong {
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.profile-stats span {
-  color: #171717;
-  font-size: 14px;
-}
-
 .profile-read .profile-chip {
   background: transparent;
   color: #171717;
