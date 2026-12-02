@@ -31,21 +31,15 @@ function Signup() {
     try {
       const response = await fetch("/api/signup.php", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
         body: new URLSearchParams({ name, email, pin }),
       });
-
       const data = await response.json();
-      if (response.ok && data.success) {
-        navigate("/login", {
-          state: { message: "Account created. You can log in now." },
-        });
-      } else {
+      if (!response.ok || !data.success) {
         setError(data.message || "Unable to create account");
+        return;
       }
-    } catch (error) {
+      navigate("/login", { state: { message: "Account created. You can log in now." } });
+    } catch {
       setError("Unable to connect to the server");
     }
   }

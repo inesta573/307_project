@@ -5,75 +5,9 @@ header("Content-Type: application/json");
 
 require __DIR__ . "/db.php";
 
-if ($conn->connect_error) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "message" => "Database connection failed"]);
-    exit;
-}
-
-$columns = [
-    "program" => "varchar(255) NOT NULL DEFAULT ''",
-    "study_year" => "varchar(32) NOT NULL DEFAULT ''",
-    "faculty" => "varchar(128) NOT NULL DEFAULT ''",
-    "pronouns" => "varchar(64) NOT NULL DEFAULT ''",
-    "bio" => "varchar(2000) NOT NULL DEFAULT ''",
-    "interests" => "varchar(1000) NOT NULL DEFAULT ''",
-    "avatar" => "mediumtext NULL",
-];
-
-foreach ($columns as $name => $definition) {
-    if (!$conn->query("ALTER TABLE members ADD COLUMN IF NOT EXISTS `$name` $definition")) {
-        http_response_code(500);
-        echo json_encode(["success" => false, "message" => "Could not prepare the profile fields"]);
-        $conn->close();
-        exit;
-    }
-}
-
 $ticket = $_POST["ticket"] ?? "";
 
-if ($ticket === "") {
-    http_response_code(401);
-    echo json_encode(["success" => false, "message" => "Not logged in"]);
-    $conn->close();
-    exit;
-}
-
-$years = ["", "U0", "U1", "U2", "U3", "U4", "Masters", "PhD"];
-$faculties = [
-    "",
-    "Arts",
-    "Science",
-    "Engineering",
-    "Management",
-    "Law",
-    "Medicine and Health Sciences",
-    "Education",
-    "Agricultural and Environmental Sciences",
-    "Music",
-    "Dental Medicine",
-];
-
-function profile_row(array $row): array
-{
-    $interests = json_decode($row["interests"] ?? "[]", true);
-    if (!is_array($interests)) {
-        $interests = [];
-    }
-
-    return [
-        "email" => $row["email"],
-        "name" => $row["name"],
-        "program" => $row["program"],
-        "studyYear" => $row["study_year"],
-        "faculty" => $row["faculty"],
-        "pronouns" => $row["pronouns"],
-        "bio" => $row["bio"],
-        "interests" => array_values($interests),
-        "avatar" => $row["avatar"] ?? "",
-    ];
-}
-
+// Find the logged-in member from their ticket
 $select = $conn->prepare(
     "SELECT m.email, m.name, m.program, m.study_year, m.faculty, m.pronouns, m.bio, m.interests, m.avatar
      FROM tickets t
@@ -82,101 +16,67 @@ $select = $conn->prepare(
 );
 $select->bind_param("s", $ticket);
 $select->execute();
-$existing = $select->get_result()->fetch_assoc();
-$select->close();
+$member = $select->get_result()->fetch_assoc();
 
-if (!$existing) {
-    http_response_code(401);
-    echo json_encode(["success" => false, "message" => "Not logged in"]);
-    $conn->close();
-    exit;
+if (!$member) {
+    fail(401, "Not logged in");
 }
 
-$action = $_POST["action"] ?? "get";
+if (($_POST["action"] ?? "get") === "save") {
+    $years = ["", "U0", "U1", "U2", "U3", "U4", "Masters", "PhD"];
+    $faculties = ["", "Arts", "Science", "Engineering", "Management", "Law", "Medicine and Health Sciences",
+        "Education", "Agricultural and Environmental Sciences", "Music", "Dental Medicine"];
 
-if ($action !== "save") {
-    echo json_encode(["success" => true, "profile" => profile_row($existing)]);
-    $conn->close();
-    exit;
-}
+    $member["program"] = trim($_POST["program"] ?? "");
+    $member["study_year"] = trim($_POST["studyYear"] ?? "");
+    $member["faculty"] = trim($_POST["faculty"] ?? "");
+    $member["pronouns"] = trim($_POST["pronouns"] ?? "");
+    $member["bio"] = trim($_POST["bio"] ?? "");
+    $member["avatar"] = $_POST["avatar"] ?? "";
+    $interests = json_decode($_POST["interests"] ?? "[]", true);
 
-$program = trim($_POST["program"] ?? "");
-$studyYear = trim($_POST["studyYear"] ?? "");
-$faculty = trim($_POST["faculty"] ?? "");
-$pronouns = trim($_POST["pronouns"] ?? "");
-$bio = trim($_POST["bio"] ?? "");
-$avatar = $_POST["avatar"] ?? "";
-$decoded = json_decode($_POST["interests"] ?? "[]", true);
+    if (!in_array($member["study_year"], $years, true) || !in_array($member["faculty"], $faculties, true)) {
+        fail(400, "Choose a year and faculty from the list");
+    }
+    if ($member["avatar"] !== "" && !preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/=]+$#', $member["avatar"])) {
+        fail(400, "The profile picture must be an image");
+    }
+    if (strlen($member["avatar"]) > 300000) {
+        fail(400, "That picture is too large");
+    }
+    if (strlen($member["program"]) > 80 || strlen($member["pronouns"]) > 40 || strlen($member["bio"]) > 500) {
+        fail(400, "One of the fields is too long");
+    }
 
-if (!in_array($studyYear, $years, true) || !in_array($faculty, $faculties, true)) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "Choose a year and faculty from the list"]);
-    $conn->close();
-    exit;
-}
+    // Keep at most 12 non-empty interests of up to 40 characters
+    $interests = is_array($interests) ? $interests : [];
+    $interests = array_map(fn($item) => trim((string) $item), $interests);
+    $interests = array_filter($interests, fn($item) => $item !== "" && strlen($item) <= 40);
+    $member["interests"] = json_encode(array_slice(array_values($interests), 0, 12));
 
-if ($avatar !== "" && !preg_match('#^data:image/jpeg;base64,[A-Za-z0-9+/=]+$#', $avatar)) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "The profile picture must be an image"]);
-    $conn->close();
-    exit;
-}
+    $update = $conn->prepare(
+        "UPDATE members SET program = ?, study_year = ?, faculty = ?, pronouns = ?, bio = ?, interests = ?, avatar = ?
+         WHERE email = ?"
+    );
+    $update->bind_param("ssssssss", $member["program"], $member["study_year"], $member["faculty"],
+        $member["pronouns"], $member["bio"], $member["interests"], $member["avatar"], $member["email"]);
 
-if (strlen($avatar) > 300000) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "That picture is too large"]);
-    $conn->close();
-    exit;
-}
-
-if (strlen($program) > 80 || strlen($pronouns) > 40 || strlen($bio) > 500) {
-    http_response_code(400);
-    echo json_encode(["success" => false, "message" => "One of the fields is too long"]);
-    $conn->close();
-    exit;
-}
-
-$interests = [];
-if (is_array($decoded)) {
-    foreach ($decoded as $item) {
-        $item = trim((string) $item);
-        if ($item !== "" && strlen($item) <= 40 && count($interests) < 12) {
-            $interests[] = $item;
-        }
+    if (!$update->execute()) {
+        fail(500, "Could not save your profile");
     }
 }
-$interestsJson = json_encode($interests);
-
-$update = $conn->prepare(
-    "UPDATE members m
-     JOIN tickets t ON t.member_email = m.email
-     SET m.program = ?, m.study_year = ?, m.faculty = ?, m.pronouns = ?, m.bio = ?, m.interests = ?, m.avatar = ?
-     WHERE t.ticket = ?"
-);
-$update->bind_param("ssssssss", $program, $studyYear, $faculty, $pronouns, $bio, $interestsJson, $avatar, $ticket);
-
-if (!$update->execute()) {
-    http_response_code(500);
-    echo json_encode(["success" => false, "message" => "Could not save your profile"]);
-    $update->close();
-    $conn->close();
-    exit;
-}
-
-$update->close();
-$conn->close();
 
 echo json_encode([
     "success" => true,
     "profile" => [
-        "email" => $existing["email"],
-        "name" => $existing["name"],
-        "program" => $program,
-        "studyYear" => $studyYear,
-        "faculty" => $faculty,
-        "pronouns" => $pronouns,
-        "bio" => $bio,
-        "interests" => $interests,
-        "avatar" => $avatar,
+        "email" => $member["email"],
+        "name" => $member["name"],
+        "program" => $member["program"],
+        "studyYear" => $member["study_year"],
+        "faculty" => $member["faculty"],
+        "pronouns" => $member["pronouns"],
+        "bio" => $member["bio"],
+        "interests" => json_decode($member["interests"] ?: "[]", true) ?: [],
+        "avatar" => $member["avatar"] ?? "",
     ],
 ]);

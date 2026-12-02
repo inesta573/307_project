@@ -8,36 +8,27 @@ function Login() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const location = useLocation();
-  const notice = location.state?.message;
+  const notice = useLocation().state?.message;
 
   async function handleLogin(e) {
     e.preventDefault();
     setError("");
 
     try {
-      const response = await fetch(
-        "/api/login.php",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({ email, pin }),
-        }
-      );
-
+      const response = await fetch("/api/login.php", {
+        method: "POST",
+        body: new URLSearchParams({ email, pin }),
+      });
       const data = await response.json();
-      if (response.ok && data.success) {
-        localStorage.setItem("ticket", data.ticket);
-        localStorage.setItem("name", data.name);
-        localStorage.setItem("email", email);
-
-        navigate("/events");
-      } else {
-        setError(data.message || "Invalid Email or PIN");
+      if (!response.ok || !data.success) {
+        setError(data.message || "Invalid email or password");
+        return;
       }
-    } catch (error) {
+      localStorage.setItem("ticket", data.ticket);
+      localStorage.setItem("name", data.name);
+      localStorage.setItem("email", email.trim().toLowerCase());
+      navigate("/events");
+    } catch {
       setError("Unable to connect to the server");
     }
   }
