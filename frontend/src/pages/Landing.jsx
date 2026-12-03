@@ -4,7 +4,7 @@
 
 import { Link } from "react-router-dom";
 import "../components/Header.css";
-import "./landing.css";
+import "./Landing.css";
 
 const highlights = [
     {
