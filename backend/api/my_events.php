@@ -43,7 +43,6 @@ if (!$member) {
 
 $email = $member["email"];
 
-// takes the member's email as its only parameter
 function fetchEvents($conn, $sql, $email) {
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $email);
@@ -59,7 +58,6 @@ function fetchEvents($conn, $sql, $email) {
     return $rows;
 }
 
-// Events registered for split by prev and upcoming
 $registered = fetchEvents(
     $conn,
     "SELECT e.*
@@ -70,7 +68,6 @@ $registered = fetchEvents(
     $email
 );
 
-// past and future, with attendee counts
 $hosted = fetchEvents(
     $conn,
     "SELECT e.*,

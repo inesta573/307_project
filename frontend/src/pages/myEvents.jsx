@@ -61,7 +61,6 @@ export default function MyEvents() {
     fetchMyEvents();
   }, [navigate]);
 
-  // comparing event date to current day w midnight of day when run
   const lists = useMemo(() => {
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
