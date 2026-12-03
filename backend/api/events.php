@@ -1,5 +1,5 @@
 <?php
-
+// Finn Denton - 261134745
 header("Content-Type: application/json");
 
 require __DIR__ . "/db.php";
