@@ -7,7 +7,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link to="/events" className="site-logo">CampusConnect</Link>
+        <Link to="/landing" className="site-logo">CampusConnect</Link>
         <nav className="site-nav">
           <NavLink to="/events">Discover</NavLink>
           <NavLink to="/my-events">My Events</NavLink>
