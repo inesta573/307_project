@@ -1,5 +1,6 @@
 <?php
-/* Ines Taleb 261148681*/
+/* Ines Taleb 261148681 */
+
 $env = parse_ini_file(dirname(__DIR__, 2) . "/.env");
 
 $conn = new mysqli(
@@ -7,7 +8,7 @@ $conn = new mysqli(
     "cs307-user",
     $env["DB_PASSWORD"],
     "comp-307-db",
-    3307
+    (int) ($env["DB_PORT"] ?? 3307)
 );
 
 if ($conn->connect_error) {
