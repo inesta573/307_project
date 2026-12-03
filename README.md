@@ -1,12 +1,12 @@
-CAMPUSCONNECT – COMP 307
-Group 11
+# CampusConnect – COMP 307
+**Group 11**
 
-Website URL: [Insert deployed website URL]
+**Website URL:** https://fall2026-comp307-group11.cs.mcgill.ca
 
-TEAM CONTRIBUTIONS
+## Team Contributions
 
-| Name | Student ID | Code and features implemented | AI-Assitance|
+| Name | Student ID | Files| AI Assistance |
 |---|---|---|---|
-| Ines Taleb | 261148681 | backend/api/Login.php, backend/api/db.php ,backend/api/health.php,backend/api/profile.php,backend/api/signup.php,backend/schema.sql,frontend/src/components/Header.css,frontend/src/components/Header.jsx,frontend/src/pages/Login.css,frontend/src/pages/Login.jsx,frontend/src/pages/Signup.jsx,frontend/src/pages/events.css,frontend/src/pages/events.jsx,frontend/src/pages/profile.css,frontend/src/pages/profile.jsx | - Profile picture functionality, including image resizing, JPEG conversion, Base64 encoding and storage in the database. - MariaDB database setup, SSH tunnel configuration and PHP database connection.|
-| Finn Denton | 261134745 |  backend/api/events.php, frontend/src/components/Header.css, frontend/src/components/Header.jsx,frontend/src/pages/events.css,frontend/src/pages/events.jsx,frontend/src/pages/myEvents.css,frontend/src/pages/myEvents.jsx| text |
-| Kshiraj Mahtani | 261174170 | backend/api/create_event.php,backend/api/event.php,backend/api/register.php,frontend/src/pages/createEvent.css,frontend/src/pages/createEvent.jsx,frontend/src/pages/eventDetail.css,frontend/src/pages/eventDetail.jsx,frontend/src/pages/events.jsx| text |
+| **Ines Taleb** | 261148681 | **Backend:**<br>`api/Login.php`<br>`api/signup.php`<br>`api/profile.php`<br>`api/db.php`<br>`api/health.php`<br>`schema.sql`<br><br>**Frontend:**<br>`pages/Login.jsx`, `Login.css`<br>`pages/Signup.jsx`<br>`pages/profile.jsx`, `profile.css`<br>`pages/events.jsx`, `events.css` <br>`components/Header.jsx`, `Header.css` | • Profile picture handling: image resizing, JPEG conversion, Base64 encoding and storage in the database<br>• MariaDB database setup, SSH tunnel configuration and PHP database connection |
+| **Finn Denton** | 261134745 | **Backend:**<br>`api/events.php`<br><br>**Frontend:**<br>`pages/myEvents.jsx`, `myEvents.css`<br>`pages/events.jsx`, `events.css` <br>`components/Header.jsx`, `Header.css` | [Describe features] | 
+| **Kshiraj Mahtani** | 261174170 | **Backend:**<br>`api/create_event.php`<br>`api/event.php`<br>`api/register.php`<br><br>**Frontend:**<br>`pages/createEvent.jsx`, `createEvent.css`<br>`pages/eventDetail.jsx`, `eventDetail.css`<br>`pages/events.jsx`   | Describe |
