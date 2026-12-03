@@ -15,13 +15,6 @@ if ($conn->connect_error) {
 
 $ticket = $_POST["ticket"] ?? "";
 
-if ($ticket === "") {
-    http_response_code(401);
-    echo json_encode(["success" => false, "message" => "Not logged in"]);
-    $conn->close();
-    exit;
-}
-
 $who = $conn->prepare(
     "SELECT m.email
      FROM tickets t
