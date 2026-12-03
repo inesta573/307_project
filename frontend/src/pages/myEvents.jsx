@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
-import { EventCard } from "./Events";
+import { EventCard } from "./events";
 import "./events.css";
 import "./myEvents.css";
 

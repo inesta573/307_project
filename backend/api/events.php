@@ -2,7 +2,7 @@
 // Finn Denton - 261134745
 header("Content-Type: application/json");
 
-require_once __DIR__ . "/db.php";
+require __DIR__ . "/db.php";
 
 if ($conn->connect_error) {
     http_response_code(500);
@@ -28,6 +28,7 @@ if (!$result) {
     ]);
     exit;
 }
+
 $events = [];
 
 while ($row = $result->fetch_assoc()) {
@@ -40,5 +41,3 @@ echo json_encode([
 ]);
 
 $conn->close();
-
-?>

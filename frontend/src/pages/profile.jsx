@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+/* Ines Taleb 261148681*/
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import "./profile.css";
-
 const years = ["U0", "U1", "U2", "U3", "U4", "Masters", "PhD"];
 const faculties = [
   "Arts",
@@ -16,7 +16,6 @@ const faculties = [
   "Music",
   "Dental Medicine",
 ];
-
 const emptyProfile = {
   program: "",
   studyYear: "",
@@ -26,8 +25,7 @@ const emptyProfile = {
   interests: [],
   avatar: "",
 };
-
-function profileFrom(source) {
+function normalizeProfile(source) {
   return {
     ...emptyProfile,
     program: source?.program || "",
@@ -40,86 +38,51 @@ function profileFrom(source) {
   };
 }
 
-function readStoredProfile() {
-  const email = localStorage.getItem("email") || "";
-  try {
-    const stored = JSON.parse(localStorage.getItem("profile") || "null");
-    if (!stored || stored.email !== email) {
-      return null;
-    }
-    return profileFrom(stored);
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredProfile(profile) {
-  localStorage.setItem("profile", JSON.stringify({
-    ...profile,
-    email: localStorage.getItem("email") || "",
-  }));
-}
-
 function Profile() {
   const navigate = useNavigate();
   const [name, setName] = useState(() => localStorage.getItem("name") || "");
   const [email, setEmail] = useState(() => localStorage.getItem("email") || "");
-  const [saved, setSaved] = useState(() => readStoredProfile() || emptyProfile);
-  const [draft, setDraft] = useState(() => readStoredProfile() || emptyProfile);
+  const [saved, setSaved] = useState(emptyProfile);
+  const [draft, setDraft] = useState(emptyProfile);
   const [editing, setEditing] = useState(false);
   const [interestDraft, setInterestDraft] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-  const photoInput = useRef(null);
-
   useEffect(() => {
     const ticket = localStorage.getItem("ticket");
     if (!ticket) {
-      navigate("/login", { replace: true });
+      navigate("/login");
       return;
     }
-
-    if (readStoredProfile()) {
-      return;
-    }
-
-    let cancelled = false;
-
     async function loadProfile() {
       try {
         const response = await fetch("/api/profile.php", {
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ ticket, action: "get" }),
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: new URLSearchParams({
+            ticket,
+            action: "get"
+          })
         });
-        const data = await response.json();
-        if (cancelled) {
+        const body = await response.json();
+        if (!response.ok || !body.success) {
+          setError("Could not load profile");
           return;
         }
-        if (!response.ok || !data.success) {
-          setError(data.message || "Could not load your profile. The database tunnel may be closed.");
-          return;
-        }
-        const profile = profileFrom(data.profile);
-        setName(data.profile.name || "");
-        setEmail(data.profile.email || "");
+        const profile = normalizeProfile(body.profile);
+        setName(body.profile.name);
+        setEmail(body.profile.email);
         setSaved(profile);
         setDraft(profile);
-        writeStoredProfile(profile);
       } catch {
-        if (!cancelled) {
-          setError("Could not load your profile. The database tunnel may be closed.");
-        }
+        setError("Could not load profile");
       }
     }
-
     loadProfile();
-    return () => {
-      cancelled = true;
-    };
   }, [navigate]);
-
   function updateField(field, value) {
     setDraft((current) => ({ ...current, [field]: value }));
   }
@@ -134,7 +97,6 @@ function Profile() {
       setError("Choose an image file");
       return;
     }
-
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
@@ -157,7 +119,6 @@ function Profile() {
     };
     image.src = objectUrl;
   }
-
   function addInterest() {
     const next = interestDraft.trim();
     if (!next || draft.interests.includes(next) || draft.interests.length >= 12) {
@@ -167,7 +128,6 @@ function Profile() {
     updateField("interests", [...draft.interests, next]);
     setInterestDraft("");
   }
-
   function startEditing() {
     setDraft(saved);
     setInterestDraft("");
@@ -175,21 +135,18 @@ function Profile() {
     setNotice("");
     setEditing(true);
   }
-
   function cancelEditing() {
     setDraft(saved);
     setInterestDraft("");
     setError("");
     setEditing(false);
   }
-
   async function saveProfile(event) {
     event.preventDefault();
     const ticket = localStorage.getItem("ticket");
     setSaving(true);
     setError("");
     setNotice("");
-
     try {
       const response = await fetch("/api/profile.php", {
         method: "POST",
@@ -206,15 +163,14 @@ function Profile() {
           avatar: draft.avatar,
         }),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        setError(data.message || "Could not save your profile");
+      const body = await response.json();
+      if (!response.ok || !body.success) {
+        setError(body.message || "Could not save your profile");
         return;
       }
-      const profile = profileFrom(data.profile);
+      const profile = normalizeProfile(body.profile);
       setSaved(profile);
       setDraft(profile);
-      writeStoredProfile(profile);
       setEditing(false);
       setNotice("Profile saved.");
     } catch {
@@ -223,18 +179,14 @@ function Profile() {
       setSaving(false);
     }
   }
-
   const initial = (name || email || "?").trim().charAt(0).toUpperCase();
   const headline = [draft.studyYear, draft.program, draft.faculty].filter(Boolean).join(" · ") || "McGill student";
-
   function handleLogout() {
     localStorage.removeItem("ticket");
     localStorage.removeItem("name");
     localStorage.removeItem("email");
-    localStorage.removeItem("profile");
     navigate("/login", { replace: true });
   }
-
   return (
     <div className="profile-page">
       <Header />
@@ -243,25 +195,14 @@ function Profile() {
         <section className="profile-card">
           <div className="profile-head">
             <div className="profile-photo">
-              {editing ? (
-                <button
-                  type="button"
-                  className="profile-avatar"
-                  onClick={() => photoInput.current?.click()}
-                  aria-label="Add profile picture"
-                >
-                  {draft.avatar ? <img src={draft.avatar} alt="" /> : initial}
-                </button>
-              ) : (
-                <div className="profile-avatar" aria-hidden="true">
-                  {draft.avatar ? <img src={draft.avatar} alt="" /> : initial}
-                </div>
-              )}
+              <div className="profile-avatar">
+                {draft.avatar ? <img src={draft.avatar} alt="Profile picture" /> : initial}
+              </div>
               {editing && (
                 <div className="profile-photo-actions">
-                  <button type="button" className="profile-photo-action" onClick={() => photoInput.current?.click()}>
+                  <label htmlFor="profile-photo" className="profile-photo-action">
                     {draft.avatar ? "Change" : "Add photo"}
-                  </button>
+                  </label>
                   {draft.avatar && (
                     <button type="button" className="profile-photo-action" onClick={() => updateField("avatar", "")}>
                       Remove
@@ -271,7 +212,6 @@ function Profile() {
               )}
               <input
                 id="profile-photo"
-                ref={photoInput}
                 className="profile-photo-input"
                 type="file"
                 accept="image/*"
@@ -302,13 +242,8 @@ function Profile() {
               )}
             </div>
           </div>
-
           {!editing ? (
             <div className="profile-read">
-              <div className="profile-stats">
-                <div><strong>0</strong><span>Hosted</span></div>
-                <div><strong>0</strong><span>Attended</span></div>
-              </div>
               <div>
                 <h3>About</h3>
                 <p>{draft.bio || "No bio yet."}</p>
@@ -327,119 +262,106 @@ function Profile() {
               </div>
             </div>
           ) : (
-          <form id="profile-form" className="profile-form" onSubmit={saveProfile}>
-            <div className="profile-field">
-              <label htmlFor="profile-email">Email</label>
-              <input id="profile-email" value={email} disabled />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-program">Program</label>
-              <input
-                id="profile-program"
-                value={draft.program}
-                onChange={(event) => updateField("program", event.target.value)}
-                placeholder="e.g. Computer Science"
-                maxLength={80}
-                disabled={!editing}
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-year">Year</label>
-              <select
-                id="profile-year"
-                value={draft.studyYear}
-                onChange={(event) => updateField("studyYear", event.target.value)}
-                disabled={!editing}
-              >
-                <option value="">Select year</option>
-                {years.map((year) => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-faculty">Faculty</label>
-              <select
-                id="profile-faculty"
-                value={draft.faculty}
-                onChange={(event) => updateField("faculty", event.target.value)}
-                disabled={!editing}
-              >
-                <option value="">Select faculty</option>
-                {faculties.map((faculty) => (
-                  <option key={faculty} value={faculty}>{faculty}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-pronouns">Pronouns</label>
-              <input
-                id="profile-pronouns"
-                value={draft.pronouns}
-                onChange={(event) => updateField("pronouns", event.target.value)}
-                placeholder="e.g. she/her"
-                maxLength={40}
-                disabled={!editing}
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-bio">Bio</label>
-              <input
-                id="profile-bio"
-                value={draft.bio}
-                onChange={(event) => updateField("bio", event.target.value)}
-                placeholder="Tell other students about yourself"
-                maxLength={500}
-                disabled={!editing}
-              />
-            </div>
-
-            <div className="profile-field">
-              <label htmlFor="profile-interest">Interests</label>
-              {editing && draft.interests.length > 0 && (
-                <div className="profile-chips">
-                  {draft.interests.map((interest) => (
-                    <span className="profile-chip" key={interest}>
-                      {interest}
-                      <button
-                        type="button"
-                        aria-label={`Remove ${interest}`}
-                        onClick={() => updateField(
-                          "interests",
-                          draft.interests.filter((item) => item !== interest),
-                        )}
-                      >
-                        ×
-                      </button>
-                    </span>
+            <form id="profile-form" className="profile-form" onSubmit={saveProfile}>
+              <div className="profile-field">
+                <label htmlFor="profile-email">Email</label>
+                <input id="profile-email" value={email} disabled />
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-program">Program</label>
+                <input
+                  id="profile-program"
+                  value={draft.program}
+                  onChange={(event) => updateField("program", event.target.value)}
+                  placeholder="e.g. Computer Science"
+                  maxLength={80}
+                />
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-year">Year</label>
+                <select
+                  id="profile-year"
+                  value={draft.studyYear}
+                  onChange={(event) => updateField("studyYear", event.target.value)}
+                >
+                  <option value="">Select year</option>
+                  {years.map((year) => (
+                    <option key={year} value={year}>{year}</option>
                   ))}
-                </div>
-              )}
-              <input
-                id="profile-interest"
-                value={editing ? interestDraft : draft.interests.join(", ")}
-                onChange={(event) => setInterestDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    addInterest();
-                  }
-                }}
-                placeholder={editing ? "Add an interest" : "No interests yet."}
-                maxLength={40}
-                disabled={!editing}
-              />
-            </div>
-
-            {error && <p className="profile-message error">{error}</p>}
-            {notice && <p className="profile-message saved">{notice}</p>}
-          </form>
+                </select>
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-faculty">Faculty</label>
+                <select
+                  id="profile-faculty"
+                  value={draft.faculty}
+                  onChange={(event) => updateField("faculty", event.target.value)}
+                >
+                  <option value="">Select faculty</option>
+                  {faculties.map((faculty) => (
+                    <option key={faculty} value={faculty}>{faculty}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-pronouns">Pronouns</label>
+                <input
+                  id="profile-pronouns"
+                  value={draft.pronouns}
+                  onChange={(event) => updateField("pronouns", event.target.value)}
+                  placeholder="e.g. she/her"
+                  maxLength={40}
+                />
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-bio">Bio</label>
+                <input
+                  id="profile-bio"
+                  value={draft.bio}
+                  onChange={(event) => updateField("bio", event.target.value)}
+                  placeholder="Tell other students about yourself"
+                  maxLength={500}
+                />
+              </div>
+              <div className="profile-field">
+                <label htmlFor="profile-interest">Interests</label>
+                {draft.interests.length > 0 && (
+                  <div className="profile-chips">
+                    {draft.interests.map((interest) => (
+                      <span className="profile-chip" key={interest}>
+                        {interest}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${interest}`}
+                          onClick={() => updateField(
+                            "interests",
+                            draft.interests.filter((entry) => entry !== interest),
+                          )}
+                        >
+                          x
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <input
+                  id="profile-interest"
+                  value={interestDraft}
+                  onChange={(event) => setInterestDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addInterest();
+                    }
+                  }}
+                  placeholder="Add an interest"
+                  maxLength={40}
+                />
+              </div>
+            </form>
           )}
+          {error && <p className="profile-message error">{error}</p>}
+          {notice && <p className="profile-message saved">{notice}</p>}
         </section>
       </main>
     </div>

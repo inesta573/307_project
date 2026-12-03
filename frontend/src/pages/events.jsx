@@ -1,4 +1,6 @@
-// Finn Denton, Ines Taleb, Kshiraj Mahtani
+/* Ines Taleb 261148681*/
+// Finn Denton 261134745
+// Kshiraj Mahtani 261174170
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import Header from "../components/Header";
@@ -11,14 +13,14 @@ function eventDate(date) {
 function formatKickerDate(date) {
   return eventDate(date).toLocaleDateString([], {
     month: "short",
-    day: "numeric"
+    day: "numeric",
   });
 }
 
 function formatTime(date) {
   return eventDate(date).toLocaleTimeString([], {
     hour: "numeric",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -106,33 +108,35 @@ function EventCarousel({ title, events }) {
   const [canNext, setCanNext] = useState(false);
 
   function updateArrows() {
-    const el = scrollerRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    setCanPrev(scroller.scrollLeft > 4);
+    setCanNext(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4);
   }
 
   useEffect(() => {
     updateArrows();
-    const el = scrollerRef.current;
-    if (!el) return;
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
 
-    el.addEventListener("scroll", updateArrows, { passive: true });
+    scroller.addEventListener("scroll", updateArrows, { passive: true });
     const observer = new ResizeObserver(updateArrows);
-    observer.observe(el);
+    observer.observe(scroller);
 
     return () => {
-      el.removeEventListener("scroll", updateArrows);
+      scroller.removeEventListener("scroll", updateArrows);
       observer.disconnect();
     };
   }, [events]);
 
   function scrollByCard(direction) {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const card = el.querySelector(".event-card");
-    const distance = card ? card.getBoundingClientRect().width + 28 : el.clientWidth * 0.8;
-    el.scrollBy({ left: direction * distance, behavior: "smooth" });
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const card = scroller.querySelector(".event-card");
+    const distance = card
+      ? card.getBoundingClientRect().width + 28
+      : scroller.clientWidth * 0.8;
+    scroller.scrollBy({ left: direction * distance, behavior: "smooth" });
   }
 
   return (
@@ -175,7 +179,7 @@ function Events() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All");
-
+  const [today] = useState(() => new Date());
 
   useEffect(() => {
     const ticket = localStorage.getItem("ticket");
@@ -188,14 +192,14 @@ function Events() {
     async function fetchEvents() {
       try {
         const response = await fetch("/api/events.php");
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data.events)) {
-          setError(data.message || "Could not retrieve events");
+        const body = await response.json();
+        if (!response.ok || !Array.isArray(body.events)) {
+          setError(body.message || "Could not retrieve events");
           return;
         }
-        setEvents(data.events);
-      } catch (err) {
-        setError(err.message || "Could not retrieve events");
+        setEvents(body.events);
+      } catch (fetchError) {
+        setError(fetchError.message || "Could not retrieve events");
       } finally {
         setLoading(false);
       }
@@ -204,7 +208,7 @@ function Events() {
   fetchEvents();
   }, [navigate]);
 
-  const todayEvents = events.filter((event) => isSameDay(event.start_time, new Date()));
+  const todayEvents = events.filter((event) => isSameDay(event.start_time, today));
   const highlightTitle = todayEvents.length > 0 ? "Today" : "Upcoming";
   const highlightEvents = todayEvents.length > 0 ? todayEvents : events.slice(0, 6);
 
@@ -221,12 +225,12 @@ function Events() {
   const filterNames = [
     "All",
     ...preferredFilters.filter((name) => groupedEvents[name]),
-    ...Object.keys(groupedEvents).filter((name) => !preferredFilters.includes(name))
+    ...Object.keys(groupedEvents).filter((name) => !preferredFilters.includes(name)),
   ];
   const visibleGroups = filter === "All"
     ? groupedEvents
     : Object.fromEntries(
-        Object.entries(groupedEvents).filter(([category]) => category === filter)
+        Object.entries(groupedEvents).filter(([category]) => category === filter),
       );
 
   return (

@@ -1,3 +1,4 @@
+/* Ines Taleb 261148681*/
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../components/Header.css";
@@ -11,33 +12,30 @@ function Login() {
   const location = useLocation();
   const notice = location.state?.message;
 
-  async function handleLogin(e) {
-    e.preventDefault();
+  async function handleLogin(event) {
+    event.preventDefault();
     setError("");
 
     try {
-      const response = await fetch(
-        "/api/login.php",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: new URLSearchParams({ email, pin }),
-        }
-      );
+      const response = await fetch("/api/login.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ email, pin }),
+      });
 
-      const data = await response.json();
-      if (response.ok && data.success) {
-        localStorage.setItem("ticket", data.ticket);
-        localStorage.setItem("name", data.name);
+      const body = await response.json();
+      if (response.ok && body.success) {
+        localStorage.setItem("ticket", body.ticket);
+        localStorage.setItem("name", body.name);
         localStorage.setItem("email", email);
 
         navigate("/events");
       } else {
-        setError(data.message || "Invalid Email or PIN");
+        setError(body.message || "Invalid Email or PIN");
       }
-    } catch (error) {
+    } catch {
       setError("Unable to connect to the server");
     }
   }
@@ -63,7 +61,7 @@ function Login() {
               type="email"
               placeholder="Email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               required
             />
@@ -72,7 +70,7 @@ function Login() {
               type="password"
               placeholder="Password"
               value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              onChange={(event) => setPin(event.target.value)}
               autoComplete="current-password"
               required
             />

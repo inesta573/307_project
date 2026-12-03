@@ -1,3 +1,4 @@
+/* Ines Taleb 261148681*/
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../components/Header.css";
@@ -14,8 +15,8 @@ function Signup() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  async function handleSignup(e) {
-    e.preventDefault();
+  async function handleSignup(event) {
+    event.preventDefault();
     setError("");
 
     if (pin !== confirmPin) {
@@ -32,20 +33,27 @@ function Signup() {
       const response = await fetch("/api/signup.php", {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: new URLSearchParams({ name, email, pin }),
+        body: new URLSearchParams({
+          name: name.trim(),
+          email: email.trim(),
+          pin
+        })
       });
 
-      const data = await response.json();
-      if (response.ok && data.success) {
-        navigate("/login", {
-          state: { message: "Account created. You can log in now." },
-        });
-      } else {
-        setError(data.message || "Unable to create account");
+      const body = await response.json();
+
+      if (!response.ok || !body.success) {
+        setError(body.message || "Unable to create account");
+        return;
       }
-    } catch (error) {
+
+      navigate("/login", {
+        state: { message: "Account created. You can log in now." }
+      });
+
+    } catch {
       setError("Unable to connect to the server");
     }
   }
@@ -54,7 +62,9 @@ function Signup() {
     <div className="login-page">
       <header className="site-header">
         <div className="site-header-inner">
-          <Link to="/signup" className="site-logo">CampusConnect</Link>
+          <Link to="/signup" className="site-logo">
+            CampusConnect
+          </Link>
           <nav className="site-nav">
             <Link to="/login">Log in</Link>
           </nav>
@@ -64,14 +74,17 @@ function Signup() {
       <main className="login-main">
         <section className="login-card">
           <h1 className="login-title">Create an account.</h1>
-          <p className="login-intro">Use your McGill email to get started.</p>
+          <p className="login-intro">
+            Use your McGill email to get started.
+          </p>
 
           <form className="login-form" onSubmit={handleSignup}>
             <input
               type="text"
               placeholder="Name"
+              aria-label="Name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               autoComplete="name"
               required
             />
@@ -79,8 +92,9 @@ function Signup() {
             <input
               type="email"
               placeholder="Email address"
+              aria-label="Email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               required
             />
@@ -88,8 +102,9 @@ function Signup() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
+              aria-label="Password"
               value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              onChange={(event) => setPin(event.target.value)}
               autoComplete="new-password"
               required
             />
@@ -97,8 +112,9 @@ function Signup() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Confirm password"
+              aria-label="Confirm password"
               value={confirmPin}
-              onChange={(e) => setConfirmPin(e.target.value)}
+              onChange={(event) => setConfirmPin(event.target.value)}
               autoComplete="new-password"
               required
             />
@@ -107,7 +123,7 @@ function Signup() {
               <input
                 type="checkbox"
                 checked={showPassword}
-                onChange={(e) => setShowPassword(e.target.checked)}
+                onChange={(event) => setShowPassword(event.target.checked)}
               />
               Show password
             </label>
