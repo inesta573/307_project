@@ -1,5 +1,5 @@
 <?php
-
+/* Ines Taleb */
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Content-Type: application/json");
 
