@@ -27,7 +27,7 @@ export default function Landing() {
         <div className="landing-page">
             <header className="site-header">
                 <div className="site-header-inner">
-                    <Link to="/" className="site-logo">CampusConnect</Link>
+                    <Link to="/landing" className="site-logo">CampusConnect</Link>
                     <nav className="site-nav">
                         <Link to="/login">Log in</Link>
                         <Link to="/signup" className="site-nav-create">Sign up</Link>

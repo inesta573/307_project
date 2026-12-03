@@ -62,7 +62,7 @@ function Signup() {
     <div className="login-page">
       <header className="site-header">
         <div className="site-header-inner">
-          <Link to="/signup" className="site-logo">
+          <Link to="/landing" className="site-logo">
             CampusConnect
           </Link>
           <nav className="site-nav">

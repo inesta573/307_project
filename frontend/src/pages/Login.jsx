@@ -44,7 +44,7 @@ function Login() {
     <div className="login-page">
       <header className="site-header">
         <div className="site-header-inner">
-          <Link to="/login" className="site-logo">CampusConnect</Link>
+          <Link to="/landing" className="site-logo">CampusConnect</Link>
           <nav className="site-nav">
             <Link to="/signup">Sign up</Link>
           </nav>
