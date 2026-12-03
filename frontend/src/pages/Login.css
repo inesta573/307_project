@@ -19,15 +19,10 @@
 .login-card {
   width: 100%;
   max-width: 440px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
 }
 
 .login-card .login-title {
   margin: 0;
-  text-align: left;
   font-family: "DM Serif Display", Georgia, serif;
   font-size: clamp(44px, 6vw, 64px);
   font-weight: 400;
@@ -44,22 +39,20 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: 16px;
   margin-top: 32px;
 }
 
-.login-form input {
+.login-form input:not([type="checkbox"]) {
   width: 100%;
   height: 48px;
-  border: 0;
+  border: none;
   border-bottom: 1px solid #e4dfd6;
   border-radius: 0;
   padding: 0;
   background: transparent;
   color: #171717;
   font-size: 16px;
-  outline: none;
 }
 
 .login-form input::placeholder {
@@ -77,13 +70,10 @@
   font-size: 14px;
 }
 
-.show-password input,
-.show-password input:focus {
+.show-password input {
   width: 16px;
   height: 16px;
   margin: 0;
-  padding: 0;
-  border: 0;
   accent-color: #ed1b2f;
 }
 
@@ -95,7 +85,7 @@
   border: none;
   border-radius: 0;
   background: #ed1b2f;
-  color: #ffffff;
+  color: white;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -105,11 +95,14 @@
   background: #c8102e;
 }
 
-.login-error {
+.login-error,
+.login-notice {
   margin: 0;
-  text-align: left;
-  color: #ed1b2f;
   font-size: 14px;
+}
+
+.login-error {
+  color: #ed1b2f;
 }
 
 .login-divider {
@@ -120,7 +113,6 @@
 
 .signup-prompt {
   margin: 0;
-  text-align: left;
   font-size: 15px;
 }
 
@@ -130,19 +122,8 @@
   text-decoration: none;
 }
 
-.login-notice {
-  margin: 0;
-  text-align: left;
-  color: #171717;
-  font-size: 14px;
-}
-
 @media (max-width: 640px) {
   .login-main {
     padding: 48px 20px 64px;
-  }
-
-  .login-card .login-title {
-    font-size: 44px;
   }
 }

@@ -32,19 +32,26 @@ function Signup() {
       const response = await fetch("/api/signup.php", {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+          "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: new URLSearchParams({ name, email, pin }),
+        body: new URLSearchParams({
+          name: name.trim(),
+          email: email.trim(),
+          pin
+        })
       });
 
       const body = await response.json();
-      if (response.ok && body.success) {
-        navigate("/login", {
-          state: { message: "Account created. You can log in now." },
-        });
-      } else {
+
+      if (!response.ok || !body.success) {
         setError(body.message || "Unable to create account");
+        return;
       }
+
+      navigate("/login", {
+        state: { message: "Account created. You can log in now." }
+      });
+
     } catch {
       setError("Unable to connect to the server");
     }
@@ -54,7 +61,9 @@ function Signup() {
     <div className="login-page">
       <header className="site-header">
         <div className="site-header-inner">
-          <Link to="/signup" className="site-logo">CampusConnect</Link>
+          <Link to="/signup" className="site-logo">
+            CampusConnect
+          </Link>
           <nav className="site-nav">
             <Link to="/login">Log in</Link>
           </nav>
@@ -64,12 +73,15 @@ function Signup() {
       <main className="login-main">
         <section className="login-card">
           <h1 className="login-title">Create an account.</h1>
-          <p className="login-intro">Use your McGill email to get started.</p>
+          <p className="login-intro">
+            Use your McGill email to get started.
+          </p>
 
           <form className="login-form" onSubmit={handleSignup}>
             <input
               type="text"
               placeholder="Name"
+              aria-label="Name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               autoComplete="name"
@@ -79,6 +91,7 @@ function Signup() {
             <input
               type="email"
               placeholder="Email address"
+              aria-label="Email address"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
@@ -88,6 +101,7 @@ function Signup() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
+              aria-label="Password"
               value={pin}
               onChange={(event) => setPin(event.target.value)}
               autoComplete="new-password"
@@ -97,6 +111,7 @@ function Signup() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Confirm password"
+              aria-label="Confirm password"
               value={confirmPin}
               onChange={(event) => setConfirmPin(event.target.value)}
               autoComplete="new-password"
